@@ -1,0 +1,249 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Mohamed Reda Lakouas}
+\lhead{TP1 - Prétraitement Dataset}
+\cfoot{\thepage}
+
+\title{\textbf{TP1 : Pretraitement d'un Dataset en Machine Learning}\\
+\large Dataset Titanic}
+\author{Mohamed Reda Lakouas \\ fpo}
+
+
+\begin{document}
+
+\maketitle
+\nolinkurl{https://github.com/DevOam/Pretraitement-d-un-Dataset-en-Machine-Learning} 
+\section*{Introduction}
+
+Ce travail pratique porte sur le \textbf{prétraitement d'un dataset} dans le contexte du Machine Learning
+
+
+
+\section{PARTIE 1 : Chargement et Exploration}
+
+\subsection{Objectif}
+telecharger le dataset et explorer sa structure pour comprendre ce qu'on a comme données 
+
+\subsection{Code 1 : Importer les bibliothèques}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image1.png}
+\end{center}
+
+J'importe toutes les bibliothèques nécessaires :
+\begin{itemize}
+    \item \texttt{pandas} : pour manipuler les données
+    \item \texttt{numpy} : pour les opérations math
+    \item \texttt{matplotlib} et \texttt{seaborn} : pour créer des graph
+    \item \texttt{sklearn} : pour les outils de machine learning (StandardScaler, SMOTE)
+\end{itemize}
+
+\subsection{Code 2 : Charger le dataset}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image2.png}
+\end{center}
+
+Je telecharge le dataset Titanic depuis GitHub
+
+\subsection{Code 3 : Analyser les types de données}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image3.png}
+\end{center}
+
+Je vérifie les types de données :
+\begin{itemize}
+    \item Variables \textbf{numériques} : Age, Fare, Pclass, SibSp, Parch (nombres)
+    \item Variables \textbf{catégorielles} : Sex, Embarked, Name, Ticket (texte)
+\end{itemize}
+
+\subsection{Code 4 : Verifier les valeurs manquantes}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image4.png}
+\end{center}
+
+Jai detecte les donnees manquantes :
+\begin{itemize}
+    \item \texttt{Age} : 177 valeurs manquantes (19.9\%)
+    \item \texttt{Embarked} : 2 valeurs manquantes
+    \item \texttt{Cabin} : 687 valeurs manquantes (77\%)
+\end{itemize}
+
+\newpage
+\section{PARTIE 2 : Netoyage des donnees}
+
+\subsection{Objectif}
+Eliminer et couiger les données manquantes et les valeurs outliers pour avoir un dataset propre
+
+\subsection{Code 5 : Remplir les valeurs manquantes (NaN)}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image5.png}
+\end{center}
+
+jai remplis les valeurs manquantes  :
+\begin{itemize}
+    \item \texttt{Age} : remplir par la \textbf{moyenne} (29.7 ans)
+    \item \texttt{Embarked} : remplir par la \textbf{mode} (port le plus frequent = 'S')
+    \item \texttt{Cabin} : \textbf{supprimer} la colonne (77\% manquant = pas utile)
+\end{itemize}
+
+\subsection{Code 6 : Visualiser lage AVANT le nettoyage outliers}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image6.png}
+\end{center}
+
+Je cree un boxplot et un histogramme pour voir la distribution de lage avant le nettoyage. On observe quelques valeurs
+
+\subsection{Code 7 : Calculer les limites des outliers avec iqr}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image7.png}
+\end{center}
+
+J'utilise la méthode \textbf{IQR} (Interquartile Range) pour detecte les outliers :
+\begin{itemize}
+    \item $Q1 = 22$ (25\% des valeurs)
+    \item $Q3 = 35$ (75\% des valeurs)
+    \item $IQR = Q3 - Q1 = 13$
+    \item Limites acceptables : $[Q1 - 1.5 \times IQR, Q3 + 1.5 \times IQR]$ = [2.5, 54.5]
+\end{itemize}
+
+\subsection{Code 8 : Suprimer les outliers}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image8.png}
+\end{center}
+
+Jai suprime 66 individus (7.4\%) dont lage depasse les limites acceptables.
+\subsection{Code 9 : Visualiser lage apres le nettoyage}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image9.png}
+\end{center}
+
+La distribution de lage est maintenant plus propre sans les valeurs extreme Le boxplot montre moins d'anomalies
+
+\newpage
+\section{PARTIE 3 : Transformation des donnees}
+
+\subsection{Objectif}
+Convertir les variables categorielles en nombres et normaliser les echelles pour que le modele puisse comprendre les donnees
+
+\subsection{Code 10 : Encoder les variables categorielles}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image10.png}
+\end{center}
+
+J ai convertis le texte en nombres :
+\begin{itemize}
+    \item \texttt{Sex} : male = 1, female = 0 (encodage binaire simple)
+    \item \texttt{Embarked} : one-hot encoding (C, Q, S $\rightarrow$ 3 colonnes binaires)
+    \item Je supprime les colonnes inutiles (Name, Ticket, PassengerId)
+\end{itemize}
+
+\subsection{Code 11 : Voir les statistiques avant la standardisation}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image11.png}
+\end{center}
+
+Je regarde les valeurs avant de les transformer :
+\begin{itemize}
+    \item Age : moyenne = 28.88, écart-type = 10.18, min = 3, max = 54
+    \item Fare : moyenne plus grande (centaines)
+    \item Pclass : petit intervalle (1, 2, 3)
+\end{itemize}
+
+Les variables sont à \textbf{différentes échelles} - problème !
+
+\subsection{Code 12 : Appliquer la StandardScaler}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image12.png}
+\end{center}
+
+Je \textbf{normalise} toutes les variables numériques avec StandardScaler (z-score) :
+
+$$x_{standardisé} = \frac{x - \text{moyenne}}{\text{écart-type}}$$
+
+Cela ramène toutes les variables à une échelle commune : moyenne $\approx 0$, écart-type $\approx 1$.
+
+\subsection{Code 13 : Visualiser AVANT et APRÈS la standardisation}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image13.png}
+\end{center}
+
+Jai compare :
+\begin{itemize}
+    \item AVANT : Age entre 3 et 54 (distribution classique)
+    \item APRÈS : Age standardisé, centré autour de 0
+\end{itemize}
+
+\newpage
+\section{PARTIE 4 : Gestion des Données Déséquilibrées}
+
+\subsection{Objectif}
+Détecter si une classe est plus fréquente que l'autre, et équilibrer les données si nécessaire pour éviter que le modèle favorise une classe.
+
+\subsection{Code 14 : Vérifier le déséquilibre}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{images/image14.png}
+\end{center}
+
+Je compte combien de passagers ont survécu :
+\begin{itemize}
+    \item Morts (0) : 549 (66.5\%)
+    \item Survivants (1) : 276 (33.5\%)
+    \item \textbf{Ratio} : 1.99x déséquilibre
+\end{itemize}
+
+\textbf{Problème} : Un modl simple pourrait prdis ``mort'' pour tout le monde et avoir 66.5\% de precision sans rien faire !
+
+\textbf{Solution} : Utiliser \textbf{SMOTE} pour crer artificiellement des exemples de survivants jusqu'à avoir 50\% / 50\%.
+
+\section{resume et Conclusion}
+
+\subsection{etapes realises}
+
+\begin{enumerate}
+    \item \textbf{Chargement} : 891 passagers, 12 variables
+    \item \textbf{Exploration} : identification des types et valeurs manquantes
+    \item \textbf{Nettoyage} : suppression NaN, suppression 66 outliers
+    \item \textbf{Encodage} : conversion catégories en nombres
+    \item \textbf{Standardisation} : normalisation des échelles
+    \item \textbf{Équilibrage} : détection du déséquilibre, prêt pour SMOTE
+\end{enumerate}
+
+\subsection{rsultat final}
+
+apres traitement :
+\begin{itemize}
+    \item \textbf{825 passagers} restants (avant SMOTE)
+    \item \textbf{9 variables numériques} pretes pour le modèle
+    \item \textbf{données propres et normalisees}
+    \item \textbf{Pret pour SMOTE et l'entraînement dun modl}
+\end{itemize}
+
+\subsection{Apprentissages cle}
+
+\begin{itemize}
+    \item Toujours explorer les donnes dabord
+    \item Gerer les valeurs manquantes et outliers
+    \item Encoder les variables categorielles
+    \item Standardiser pour que le modele comprenne bien
+    \item equilibrer les classes si desequilibre detecte
+\end{itemize}
+
+\subsection{Note personnelle}
+
+J'ai réalisé ce travail pratique en suivant les étapes du prétraitement de données. 
+
+\vspace{2cm}
+
+
+
+\end{document}
